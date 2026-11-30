@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: dmsd-fashion
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "True"
+      - key: RAZORPAY_KEY_ID
+        value: rzp_test_U55j34Y6ATwLGk
+      - key: RAZORPAY_KEY_SECRET
+        value: qfBU43k32uONFWDqmkJ5CVrX
+      - key: SUPPORT_PHONE
+        value: "+91 63748 70794"
+      - key: SUPPORT_EMAIL
+        value: "darunraj365@gmail.com"
