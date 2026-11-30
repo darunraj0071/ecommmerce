@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Pay with Razorpay & UPI | Order #{{ order.order_id }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white text-center">
+                <!-- Branding -->
+                <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+                    <span class="fs-4 fw-bold font-serif">DMSD <span class="text-accent">FASHION</span></span>
+                    <span class="text-muted">|</span>
+                    <span class="badge bg-primary px-3 py-2 fs-6">Razorpay UPI & Cards</span>
+                </div>
+
+                <h3 class="font-serif fw-bold mb-1">Complete Online Payment</h3>
+                <p class="text-muted small mb-4">Order Reference: <strong>#{{ order.order_id }}</strong></p>
+
+                <!-- Amount Box -->
+                <div class="p-4 bg-light rounded-4 border mb-4">
+                    <span class="text-muted small text-uppercase fw-semibold d-block">Amount Due</span>
+                    <h2 class="display-6 fw-bold text-dark my-1">₹{{ order.total_amount|intcomma }}</h2>
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-1 small">
+                        <i class="bi bi-shield-check me-1"></i> Razorpay Test Mode / Sandbox
+                    </span>
+                </div>
+
+                <!-- UPI Apps Supported Bar -->
+                <div class="p-3 rounded-4 border mb-4 bg-white shadow-sm text-start">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold small text-dark"><i class="bi bi-qr-code-scan text-accent me-1"></i> Supported UPI & Payment Modes</span>
+                        <span class="badge bg-success-subtle text-success small">Instant Verification</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="badge bg-light text-dark border py-2 px-3 fw-semibold"><i class="bi bi-google text-primary me-1"></i> Google Pay</span>
+                        <span class="badge bg-light text-dark border py-2 px-3 fw-semibold"><i class="bi bi-phone-fill text-purple me-1"></i> PhonePe</span>
+                        <span class="badge bg-light text-dark border py-2 px-3 fw-semibold"><i class="bi bi-wallet2 text-info me-1"></i> Paytm UPI</span>
+                        <span class="badge bg-light text-dark border py-2 px-3 fw-semibold"><i class="bi bi-bank text-danger me-1"></i> BHIM UPI</span>
+                        <span class="badge bg-light text-dark border py-2 px-3 fw-semibold"><i class="bi bi-credit-card-2-front text-dark me-1"></i> Cards / NetBanking</span>
+                    </div>
+                </div>
+
+                <!-- Live Interactive Dynamic UPI QR Code Box -->
+                <div class="p-4 rounded-4 border mb-4 bg-white shadow-sm text-center">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-dark text-accent px-3 py-1 rounded-pill small">
+                            <i class="bi bi-qr-code-scan me-1"></i> Scan & Pay with Any UPI App
+                        </span>
+                        <div class="text-danger small fw-bold">
+                            <i class="bi bi-clock-history me-1"></i> QR Expires in: <span id="qr-timer">04:59</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic UPI QR Code Image -->
+                    <div class="d-inline-block p-3 border rounded-3 bg-white mb-2 shadow-sm position-relative">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=upi%3A%2F%2Fpay%3Fpa%3Ddarunraj365%40oksbi%26pn%3DDMSD%2BFashion%26am%3D{{ order.total_amount }}%26cu%3DINR%26tn%3DDMSD-{{ order.order_id }}" 
+                             alt="UPI Dynamic QR Code" 
+                             class="img-fluid" 
+                             style="width: 200px; height: 200px; image-rendering: crisp-edges;">
+                    </div>
+                    
+                    <div class="small fw-semibold text-dark mt-1">
+                        Payee: <span class="text-accent fw-bold">DMSD FASHION</span> &bull; UPI VPA: <code>darunraj365@oksbi</code>
+                    </div>
+                    <div class="small text-muted mb-3">Scan using Google Pay, PhonePe, Paytm, BHIM, or any Banking App</div>
+
+                    <!-- Simulated Scan Button -->
+                    <button type="button" class="btn btn-success btn-lg w-100 rounded-pill fw-bold py-2 shadow-sm mb-2" onclick="simulateQRScanSuccess(event)">
+                        <i class="bi bi-phone-vibrate-fill me-1"></i> 📲 Scan QR Code from Phone (Simulate Instant Approval)
+                    </button>
+                    <small class="text-muted d-block">Simulates mobile camera scanning QR code & verifying UPI PIN.</small>
+                </div>
+
+                <!-- Verified Razorpay Form (Handles POST back to verify_razorpay) -->
+                <form action="{% url 'payments:verify_razorpay' %}" method="POST" id="razorpay-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="order_id" value="{{ order.order_id }}">
+                    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id" value="{{ razorpay_order_id }}">
+                    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id" value="">
+                    <input type="hidden" name="razorpay_signature" id="razorpay_signature" value="">
+                    <input type="hidden" name="simulated_success" id="simulated_success" value="0">
+                    <input type="hidden" name="payment_mode" id="payment_mode" value="UPI">
+
+                    <!-- Live Razorpay Modal Trigger Button (Opens official Razorpay with UPI & Card options) -->
+                    <button type="button" id="rzp-button" class="btn btn-primary btn-lg w-100 rounded-pill fw-semibold py-3 mb-3 shadow-sm">
+                        <i class="bi bi-shield-lock-fill me-1"></i> Pay with Razorpay (UPI, GPay, Cards) <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+
+                    <!-- UPI Quick Simulator & Direct QR Scan Mode -->
+                    <div class="p-3 bg-light rounded-4 border mb-3 text-start small">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="text-dark"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Direct UPI Test Mode</strong>
+                            <span class="text-muted">Sandbox Active</span>
+                        </div>
+                        <p class="text-muted mb-3">You can trigger the official Razorpay popup above OR test direct UPI authorization below:</p>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <button type="button" class="btn btn-outline-dark w-100 py-2 small fw-semibold" onclick="simulateUPI('Google Pay')">
+                                    <i class="bi bi-google text-primary d-block mb-1 fs-5"></i> GPay
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button type="button" class="btn btn-outline-dark w-100 py-2 small fw-semibold" onclick="simulateUPI('PhonePe')">
+                                    <i class="bi bi-phone-fill text-primary d-block mb-1 fs-5"></i> PhonePe
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button type="button" class="btn btn-outline-dark w-100 py-2 small fw-semibold" onclick="simulateUPI('Paytm UPI')">
+                                    <i class="bi bi-wallet2 text-info d-block mb-1 fs-5"></i> Paytm
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-success fw-semibold rounded-pill py-2" onclick="simulatePayment(true)">
+                                <i class="bi bi-check-circle-fill me-1"></i> Instant UPI Success (Approve ₹{{ order.total_amount }})
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill py-2" onclick="simulatePayment(false)">
+                                <i class="bi bi-x-circle me-1"></i> Simulate Cancelled / Failed Transaction
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top small text-muted">
+                    <a href="{% url 'orders:detail' order.order_id %}" class="text-decoration-none text-muted">
+                        <i class="bi bi-arrow-left me-1"></i> Cancel & Return to Order
+                    </a>
+                    <span><i class="bi bi-lock-fill text-success"></i> 256-Bit SSL Encrypted Razorpay Gateway</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Razorpay Official Checkout Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    {% if is_live_sandbox %}
+    var options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": "{{ amount_in_paise }}",
+        "currency": "INR",
+        "name": "DMSD Fashion Marketplace",
+        "description": "Order #{{ order.order_id }}",
+        "image": "{% static 'images/logo.jpeg' %}",
+        "order_id": "{{ razorpay_order_id }}",
+        "handler": function (response){
+            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+            document.getElementById('razorpay-form').submit();
+        },
+        "prefill": {
+            "name": "{{ order.recipient_name }}",
+            "email": "{{ order.buyer.email }}",
+            "contact": "{{ order.recipient_phone }}"
+        },
+        "method": {
+            "netbanking": true,
+            "card": true,
+            "wallet": true,
+            "upi": true,
+            "emi": false
+        },
+        "theme": {
+            "color": "#0b0f19"
+        }
+    };
+    var rzp1 = new Razorpay(options);
+    document.getElementById('rzp-button').onclick = function(e){
+        rzp1.open();
+        e.preventDefault();
+    };
+    {% else %}
+    document.getElementById('rzp-button').onclick = function(e){
+        simulatePayment(true);
+        e.preventDefault();
+    };
+    {% endif %}
+
+    // QR Code 5-minute Countdown Timer
+    let timeLeft = 299;
+    const timerElem = document.getElementById('qr-timer');
+    if (timerElem) {
+        const timerInterval = setInterval(function() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timerElem.innerHTML = "EXPIRED";
+                timerElem.classList.add('text-danger');
+            } else {
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                timerElem.innerHTML = (minutes < 10 ? '0' : '') + minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+                timeLeft--;
+            }
+        }, 1000);
+    }
+
+    function simulateQRScanSuccess(e) {
+        const btn = e.target;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Camera Scanning QR... Verifying UPI PIN on PhonePe...`;
+        setTimeout(function() {
+            simulateUPI('UPI QR Scanner (PhonePe / GPay)');
+        }, 1200);
+    }
+
+    function simulateUPI(appName) {
+        const fakePayId = "pay_upi_" + appName.toLowerCase().replace(/\s+/g, '') + "_" + Math.random().toString(36).substring(2, 8);
+        document.getElementById('razorpay_payment_id').value = fakePayId;
+        document.getElementById('simulated_success').value = "1";
+        document.getElementById('payment_mode').value = "UPI - " + appName;
+        document.getElementById('razorpay-form').submit();
+    }
+
+    function simulatePayment(isSuccess) {
+        if (isSuccess) {
+            const fakePayId = "pay_test_upi_" + Math.random().toString(36).substring(2, 12);
+            document.getElementById('razorpay_payment_id').value = fakePayId;
+            document.getElementById('simulated_success').value = "1";
+            document.getElementById('razorpay-form').submit();
+        } else {
+            window.location.href = "{% url 'payments:failed' order.order_id %}";
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}My Wishlist | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="font-serif fw-bold mb-1">My Saved Wishlist</h2>
+            <p class="text-muted small mb-0">{{ wishlist_items|length }} items saved to your personal collection</p>
+        </div>
+        <a href="{% url 'products:list' %}" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+        </a>
+    </div>
+
+    {% if wishlist_items %}
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+        {% for item in wishlist_items %}
+        <div class="col">
+            <div class="product-card">
+                <div class="product-image-box">
+                    <img src="{{ item.product.primary_image_url }}" alt="{{ item.product.name }}">
+                    
+                    <form action="{% url 'accounts:toggle_wishlist' item.product.pk %}" method="POST" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="wishlist-heart-btn active" title="Remove from Wishlist">
+                            <i class="bi bi-heart-fill text-danger"></i>
+                        </button>
+                    </form>
+
+                    {% if item.product.discount_percentage > 0 %}
+                        <span class="badge-discount">{{ item.product.discount_percentage }}% OFF</span>
+                    {% endif %}
+                </div>
+
+                <div class="product-info">
+                    <span class="product-brand">{{ item.product.brand }}</span>
+                    <a href="{% url 'products:detail' item.product.pk %}" class="product-title">{{ item.product.name }}</a>
+                    
+                    <div class="d-flex align-items-baseline gap-2 mt-1 mb-3">
+                        <span class="price-current">₹{{ item.product.price|intcomma }}</span>
+                        {% if item.product.original_price and item.product.original_price > item.product.price %}
+                            <span class="price-original">₹{{ item.product.original_price|intcomma }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-column gap-2 mt-auto">
+                        {% if item.product.is_in_stock %}
+                        <form action="{% url 'cart:move_from_wishlist' item.product.pk %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-dark btn-sm rounded-pill w-100 fw-semibold">
+                                <i class="bi bi-bag-plus me-1"></i> Move to Bag
+                            </button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-secondary btn-sm rounded-pill w-100 fw-semibold disabled">
+                            Out of Stock
+                        </button>
+                        {% endif %}
+
+                        <a href="{% url 'products:detail' item.product.pk %}" class="btn btn-outline-secondary btn-sm rounded-pill w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+        <i class="bi bi-heart fs-1 text-muted d-block mb-3"></i>
+        <h4 class="font-serif fw-bold">Your Wishlist is Empty</h4>
+        <p class="text-muted small mb-4">Explore our fashion collections and click the heart icon on any dress or shirt to save your favorite styles.</p>
+        <div>
+            <a href="{% url 'products:list' %}" class="btn btn-dark rounded-pill px-5 py-2 fw-semibold">
+                Start Exploring Now <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

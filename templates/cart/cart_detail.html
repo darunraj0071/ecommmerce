@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Shopping Bag ({{ cart_items|length }} items) | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:list' %}" class="text-decoration-none text-muted">Shop</a></li>
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">Shopping Bag</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="font-serif fw-bold mb-0">Your Shopping Bag</h2>
+            <p class="text-muted small mb-0">{{ cart_items|length }} items selected</p>
+        </div>
+        <a href="{% url 'products:list' %}" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+        </a>
+    </div>
+
+    {% if cart_items %}
+    <div class="row g-5">
+        <!-- CART ITEMS LIST (Left Column) -->
+        <div class="col-lg-8">
+            <!-- Free Shipping Progress Banner -->
+            <div class="p-3 mb-4 rounded-4 border {% if shipping == 0 %}bg-success-subtle border-success-subtle text-success{% else %}bg-light text-dark{% endif %}">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <i class="bi bi-truck fs-5"></i>
+                    {% if shipping == 0 %}
+                        <span class="fw-bold small">Congratulations! You have unlocked Free Standard Delivery!</span>
+                    {% else %}
+                        <span class="small">Add <strong>₹{{ amount_needed_for_free_shipping|intcomma }}</strong> more to enjoy <strong>FREE Shipping</strong>!</span>
+                    {% endif %}
+                </div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar {% if shipping == 0 %}bg-success{% else %}bg-dark{% endif %}" role="progressbar" style="width: {% if shipping == 0 %}100%{% else %}{{ subtotal|floatformat:0 }}%{% endif %};"></div>
+                </div>
+            </div>
+
+            <!-- Items Container -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden p-3 p-md-4">
+                <div class="d-flex flex-column gap-4">
+                    {% for item in cart_items %}
+                    <div class="row align-items-center pb-4 {% if not forloop.last %}border-bottom{% endif %} g-3">
+                        <!-- Product Image -->
+                        <div class="col-3 col-md-2">
+                            <a href="{% url 'products:detail' item.product.pk %}">
+                                <img src="{{ item.product.primary_image_url }}" alt="{{ item.product.name }}" class="img-fluid rounded-3 border" style="height: 105px; width: 100%; object-fit: cover;">
+                            </a>
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="col-9 col-md-5">
+                            <span class="text-uppercase tracking-wider small text-accent fw-bold">{{ item.product.brand }}</span>
+                            <h6 class="mb-1">
+                                <a href="{% url 'products:detail' item.product.pk %}" class="text-dark text-decoration-none fw-bold">
+                                    {{ item.product.name }}
+                                </a>
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2 my-2">
+                                <span class="badge bg-light text-dark border small">Size: <strong>{{ item.size }}</strong></span>
+                                {% if item.colour %}
+                                    <span class="badge bg-light text-dark border small">Colour: {{ item.colour }}</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-muted small">Seller: {{ item.product.seller.seller_profile.business_name|default:item.product.seller.username }}</span>
+                        </div>
+
+                        <!-- Quantity Stepper -->
+                        <div class="col-6 col-md-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <form action="{% url 'cart:update' item.pk %}" method="POST" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="decrease">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-1 rounded" title="Decrease Quantity">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                </form>
+
+                                <span class="px-2 fw-bold text-dark">{{ item.quantity }}</span>
+
+                                <form action="{% url 'cart:update' item.pk %}" method="POST" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="increase">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-1 rounded" title="Increase Quantity" {% if item.quantity >= item.product.stock %}disabled{% endif %}>
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% if item.quantity >= item.product.stock %}
+                                <small class="text-danger d-block mt-1">Max stock reached</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Subtotal & Remove -->
+                        <div class="col-6 col-md-2 text-end">
+                            <div class="fw-bold fs-5 text-dark mb-1">₹{{ item.subtotal|intcomma }}</div>
+                            <small class="text-muted d-block mb-2">₹{{ item.unit_price }} each</small>
+                            <form action="{% url 'cart:remove' item.pk %}" method="POST" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm text-danger p-0 border-0" title="Remove Item" onclick="return confirm('Remove {{ item.product.name }} from your bag?');">
+                                    <i class="bi bi-trash me-1"></i> Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER SUMMARY (Right Column) -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 85px;">
+                <h5 class="font-serif fw-bold mb-4">Order Summary</h5>
+
+                <div class="d-flex justify-content-between mb-2 small text-secondary">
+                    <span>Bag Subtotal ({{ cart_items|length }} items)</span>
+                    <span class="text-dark fw-semibold">₹{{ subtotal|intcomma }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3 small text-secondary">
+                    <span>Standard Shipping</span>
+                    {% if shipping == 0 %}
+                        <span class="text-success fw-bold">FREE</span>
+                    {% else %}
+                        <span class="text-dark fw-semibold">₹{{ shipping }}</span>
+                    {% endif %}
+                </div>
+
+                <hr class="my-3">
+
+                <div class="d-flex justify-content-between align-items-baseline mb-4">
+                    <span class="fw-bold fs-5 text-dark">Estimated Total</span>
+                    <span class="fw-bold fs-3 text-dark">₹{{ total|intcomma }}</span>
+                </div>
+
+                <a href="{% url 'orders:checkout' %}" class="btn btn-dark btn-lg w-100 rounded-pill fw-semibold py-3 mb-3">
+                    Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+
+                <div class="p-3 bg-light rounded-3 border small text-muted">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-shield-check text-success fs-5"></i>
+                        <span>Guaranteed Safe & Secure Checkout</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-credit-card text-dark fs-5"></i>
+                        <span>Razorpay / Cards / NetBanking / UPI</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-cash-stack text-dark fs-5"></i>
+                        <span>Cash On Delivery (COD) Available</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- EMPTY CART STATE -->
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+        <i class="bi bi-bag-x fs-1 text-muted d-block mb-3"></i>
+        <h3 class="font-serif fw-bold">Your Shopping Bag is Empty</h3>
+        <p class="text-muted small mb-4">You haven't added any clothing pieces or fashion accessories to your bag yet.</p>
+        <div>
+            <a href="{% url 'products:list' %}" class="btn btn-dark rounded-pill px-5 py-2 fw-semibold">
+                Explore Collections <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Order #{{ order.order_id }} | DMSD Fashion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tracking-timeline {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        margin: 2.5rem 0 1.5rem;
+    }
+    .tracking-timeline::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 5%;
+        right: 5%;
+        height: 4px;
+        background-color: #e5e7eb;
+        z-index: 1;
+    }
+    .timeline-step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        width: 100px;
+    }
+    .step-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background-color: #e5e7eb;
+        color: #9ca3af;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        border: 3px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        margin-bottom: 8px;
+    }
+    .timeline-step.completed .step-icon {
+        background-color: #111827;
+        color: #ffffff;
+    }
+    .timeline-step.active .step-icon {
+        background-color: #d4af37;
+        color: #111827;
+        box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.25);
+    }
+    .timeline-step.cancelled .step-icon {
+        background-color: #ef4444;
+        color: #ffffff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'orders:history' %}" class="text-decoration-none text-muted">My Orders</a></li>
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">Order #{{ order.order_id }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-2 border-bottom gap-2">
+        <div>
+            <h2 class="font-serif fw-bold mb-1">Order #{{ order.order_id }}</h2>
+            <p class="text-muted small mb-0">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if order.can_cancel %}
+            <form action="{% url 'orders:cancel' order.order_id %}" method="POST" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="return confirm('Are you sure you want to cancel Order #{{ order.order_id }}? Stock will be restored.');">
+                    <i class="bi bi-x-circle me-1"></i> Cancel Order
+                </button>
+            </form>
+            {% endif %}
+            <a href="{% url 'orders:history' %}" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+
+    <!-- TRACKING TIMELINE -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 pb-2 border-bottom gap-2">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 small fw-bold">
+                        <i class="bi bi-truck me-1"></i> Delhivery Express Air
+                    </span>
+                    <span class="text-muted small">&bull; AWB: <strong>DEL-DMSD-{{ order.order_id }}</strong></span>
+                </div>
+                <h5 class="font-serif fw-bold mb-0">Delivery Progress & Live Shipment Tracking</h5>
+            </div>
+            <div>
+                <!-- Courier Simulation Step Button -->
+                {% if order.order_status != 'DELIVERED' and order.order_status != 'CANCELLED' %}
+                <form action="{% url 'orders:advance_tracking' order.order_id %}" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-accent fw-bold text-dark rounded-pill px-3 shadow-sm" title="Advance status for viva/demo presentation">
+                        <i class="bi bi-play-fill me-1"></i> Advance Courier Step (Demo Mode)
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if order.order_status == 'CANCELLED' %}
+        <div class="alert alert-danger mt-3 mb-0 py-2 small">
+            <i class="bi bi-x-octagon-fill me-1"></i> This order was cancelled. Any deducted stocks have been restored to inventory.
+        </div>
+        {% else %}
+        <div class="tracking-timeline">
+            <!-- 1. Placed -->
+            <div class="timeline-step {% if order.order_status in 'PENDING CONFIRMED SHIPPED DELIVERED' %}completed{% endif %}">
+                <div class="step-icon"><i class="bi bi-bag-check"></i></div>
+                <div class="small fw-bold">Placed</div>
+                <div class="text-muted" style="font-size: 0.72rem;">{{ order.created_at|date:"d M, H:i" }}</div>
+            </div>
+
+            <!-- 2. Confirmed -->
+            <div class="timeline-step {% if order.order_status in 'CONFIRMED SHIPPED DELIVERED' %}completed{% elif order.order_status == 'PENDING' %}active{% endif %}">
+                <div class="step-icon"><i class="bi bi-check2-circle"></i></div>
+                <div class="small fw-bold">Confirmed</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Boutique Verified</div>
+            </div>
+
+            <!-- 3. Shipped -->
+            <div class="timeline-step {% if order.order_status in 'SHIPPED DELIVERED' %}completed{% elif order.order_status == 'CONFIRMED' %}active{% endif %}">
+                <div class="step-icon"><i class="bi bi-truck"></i></div>
+                <div class="small fw-bold">In Transit</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Delhivery Air Hub</div>
+            </div>
+
+            <!-- 4. Delivered -->
+            <div class="timeline-step {% if order.order_status == 'DELIVERED' %}completed{% elif order.order_status == 'SHIPPED' %}active{% endif %}">
+                <div class="step-icon"><i class="bi bi-house-door"></i></div>
+                <div class="small fw-bold">Delivered</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Recipient Handover</div>
+            </div>
+        </div>
+
+        <!-- Detailed Realistic Courier Activity Logs -->
+        <div class="p-3 bg-light rounded-4 border mt-3 small">
+            <h6 class="fw-bold mb-2 text-dark"><i class="bi bi-journal-text me-1 text-accent"></i> Real-Time Courier Activity Log</h6>
+            <div class="d-flex flex-column gap-2 text-muted">
+                <div class="d-flex gap-2">
+                    <span class="badge bg-success mt-1">LATEST</span>
+                    <div>
+                        {% if order.order_status == 'DELIVERED' %}
+                            <strong class="text-dark">Delivered:</strong> Package safely handed over to recipient <strong>{{ order.recipient_name }}</strong>. Signature & OTP confirmed.
+                        {% elif order.order_status == 'SHIPPED' %}
+                            <strong class="text-dark">In Transit:</strong> Shipment processed at Delhivery Automated Hub, Chennai. Express delivery vehicle dispatched to {{ order.city }}.
+                        {% elif order.order_status == 'CONFIRMED' %}
+                            <strong class="text-dark">Boutique Packed:</strong> Handcrafted garments inspected by DMSD quality team. Air Waybill printed. Awaiting carrier pickup.
+                        {% else %}
+                            <strong class="text-dark">Order Booked:</strong> Order confirmed on DMSD Fashion platform. Preparing for designer packing.
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="border-top pt-2 d-flex justify-content-between text-secondary">
+                    <span><i class="bi bi-geo-alt text-danger me-1"></i> Origin: <strong>DMSD Central Hub, Chennai</strong></span>
+                    <span><i class="bi bi-pin-map text-primary me-1"></i> Destination: <strong>{{ order.city }} - {{ order.pincode }}</strong></span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <!-- ORDER ITEMS BREAKDOWN -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <h5 class="font-serif fw-bold mb-3">Purchased Outfits ({{ order.items.count }})</h5>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border">
+                        <thead class="table-light small text-uppercase">
+                            <tr>
+                                <th>Item</th>
+                                <th>Boutique Seller</th>
+                                <th>Size & Qty</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="{{ item.product.primary_image_url }}" alt="{{ item.product_name }}" class="rounded border" style="width: 50px; height: 60px; object-fit: cover;">
+                                        <div>
+                                            <a href="{% url 'products:detail' item.product.pk %}" class="fw-bold text-dark text-decoration-none">
+                                                {{ item.product_name }}
+                                            </a>
+                                            {% if item.colour %}<div class="small text-muted">{{ item.colour }}</div>{% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="small">{{ item.seller.seller_profile.business_name|default:item.seller.username }}</td>
+                                <td class="small">
+                                    <span class="badge bg-light text-dark border">{{ item.size }}</span> &times; {{ item.quantity }}
+                                </td>
+                                <td>₹{{ item.price }}</td>
+                                <td><strong>₹{{ item.total_price|intcomma }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- DESTINATION & BILLING RECEIPT -->
+        <div class="col-lg-4">
+            <!-- Delivery Address Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <h6 class="font-serif fw-bold mb-3"><i class="bi bi-geo-alt text-accent me-1"></i> Delivery Address</h6>
+                <p class="small fw-bold text-dark mb-1">{{ order.recipient_name }}</p>
+                <p class="small text-muted mb-1"><i class="bi bi-telephone me-1"></i> {{ order.recipient_phone }}</p>
+                <p class="small text-secondary mb-0">
+                    {{ order.delivery_address }}<br>
+                    {{ order.city }}, {{ order.state }} - <strong>{{ order.pincode }}</strong>
+                </p>
+            </div>
+
+            <!-- Payment Summary Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h6 class="font-serif fw-bold mb-3">Payment Receipt</h6>
+                
+                <div class="d-flex justify-content-between mb-2 small text-secondary">
+                    <span>Payment Method</span>
+                    <strong class="text-dark">{{ order.get_payment_method_display }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2 small text-secondary">
+                    <span>Payment Status</span>
+                    <span class="badge bg-{% if order.payment_status == 'COMPLETED' %}success{% elif order.payment_status == 'FAILED' %}danger{% else %}warning text-dark{% endif %}">
+                        {{ order.get_payment_status_display }}
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2 small text-secondary">
+                    <span>Shipping Charges</span>
+                    {% if order.shipping_charges == 0 %}
+                        <span class="text-success fw-bold">FREE</span>
+                    {% else %}
+                        <span>₹{{ order.shipping_charges }}</span>
+                    {% endif %}
+                </div>
+
+                <hr class="my-2">
+
+                <div class="d-flex justify-content-between align-items-baseline mb-0">
+                    <span class="fw-bold">Total Paid</span>
+                    <span class="fs-4 fw-bold text-dark">₹{{ order.total_amount|intcomma }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

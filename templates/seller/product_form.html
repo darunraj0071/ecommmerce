@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} | Seller Hub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <div>
+                        <span class="badge bg-dark text-accent px-3 py-1 rounded-pill small mb-1">BOUTIQUE INVENTORY HUB</span>
+                        <h3 class="font-serif fw-bold mb-0">{{ title }}</h3>
+                    </div>
+                    <a href="{% url 'dashboard:seller_products' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Products
+                    </a>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Basic Product Details -->
+                    <h5 class="fw-bold font-serif mb-3 text-dark">1. Basic Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Product Title / Dress Name *</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Brand / Label *</label>
+                            {{ form.brand }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Category *</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold">Selling Price (₹) *</label>
+                            {{ form.price }}
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold">Original Price / MRP (₹)</label>
+                            {{ form.original_price }}
+                        </div>
+                        <div class="col-md-4 col-6">
+                            <label class="form-label small fw-semibold">Total Stock Quantity *</label>
+                            {{ form.stock }}
+                        </div>
+                        <div class="col-md-8 col-6 d-flex align-items-end pb-2">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label small fw-semibold" for="{{ form.is_active.id_for_label }}">
+                                    Active for Sale (Visible in Marketplace)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Product Description *</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+
+                    <!-- Fashion Specifications -->
+                    <h5 class="fw-bold font-serif mb-3 text-dark border-top pt-4">2. Fashion Specifications</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Fabric / Material</label>
+                            {{ form.fabric }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Primary Colour</label>
+                            {{ form.colour }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Pattern / Print</label>
+                            {{ form.pattern }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Fit Type</label>
+                            {{ form.fit_type }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Sleeve Type</label>
+                            {{ form.sleeve_type }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Neck Type</label>
+                            {{ form.neck_type }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Length</label>
+                            {{ form.length }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Occasion</label>
+                            {{ form.occasion }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Care Instructions</label>
+                            {{ form.care_instructions }}
+                        </div>
+                    </div>
+
+                    <!-- Sizes & Variant Configuration -->
+                    {% if not product %}
+                    <h5 class="fw-bold font-serif mb-3 text-dark border-top pt-4">3. Size Availability</h5>
+                    <p class="small text-muted mb-2">Select all sizes available in your inventory for this garment:</p>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        {% for sz in 'XS S M L XL XXL FREE'|make_list %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="sizes" value="{{ sz }}" id="size-{{ sz }}" {% if sz in 'S M L XL' %}checked{% endif %}>
+                            <label class="form-check-label fw-semibold" for="size-{{ sz }}">{{ sz }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Image Uploads -->
+                    <h5 class="fw-bold font-serif mb-3 text-dark border-top pt-4">4. Product Images (Front, Back, Side, Detail)</h5>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Upload Product Photos (Select multiple files)</label>
+                        <input type="file" name="images" multiple class="form-control" accept="image/*">
+                        <small class="text-muted">The first image will be set as the main display image. You can upload front, back, and detail shots.</small>
+                    </div>
+
+                    {% if existing_images %}
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold d-block">Existing Gallery Photos</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for img in existing_images %}
+                            <div class="position-relative border rounded p-1 bg-light text-center">
+                                <img src="{{ img.image_url_or_file }}" alt="" class="rounded" style="width: 80px; height: 100px; object-fit: cover;">
+                                <div class="mt-1">
+                                    <a href="{% url 'products:image_delete' img.pk %}" class="btn btn-danger btn-sm py-0 px-1" title="Delete Image" onclick="return confirm('Delete this photo?');">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-4">
+                        <a href="{% url 'dashboard:seller_products' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-dark rounded-pill px-5 fw-semibold">
+                            Save Product <i class="bi bi-check2 ms-1"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

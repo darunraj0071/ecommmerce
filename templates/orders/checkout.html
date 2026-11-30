@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Checkout & Secure Payment | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cart:detail' %}" class="text-decoration-none text-muted">Shopping Bag</a></li>
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">Checkout</li>
+        </ol>
+    </nav>
+
+    <div class="mb-4 pb-2 border-bottom">
+        <h2 class="font-serif fw-bold mb-0">Secure Checkout</h2>
+        <p class="text-muted small mb-0">Enter your shipping destination and select your preferred payment method</p>
+    </div>
+
+    <form method="POST" id="checkout-form">
+        {% csrf_token %}
+        <div class="row g-5">
+            <!-- LEFT: SHIPPING ADDRESS & PAYMENT METHOD -->
+            <div class="col-lg-7">
+                <!-- Saved Addresses Selector (if user has any) -->
+                {% if saved_addresses %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h5 class="font-serif fw-bold mb-3"><i class="bi bi-geo-alt text-accent me-2"></i> Deliver to Saved Address</h5>
+                    <div class="row g-3">
+                        {% for addr in saved_addresses %}
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 border h-100 cursor-pointer address-card {% if forloop.first %}border-dark bg-light{% endif %}" onclick="selectAddress('{{ addr.full_name }}', '{{ addr.phone_number }}', '{{ addr.address_line_1 }}', '{{ addr.city }}', '{{ addr.state }}', '{{ addr.pincode }}', {{ addr.id }}, this)">
+                                <div class="d-flex justify-content-between">
+                                    <strong class="text-dark">{{ addr.full_name }}</strong>
+                                    {% if addr.is_default %}<span class="badge bg-dark small">Default</span>{% endif %}
+                                </div>
+                                <small class="text-muted d-block my-1">{{ addr.phone_number }}</small>
+                                <p class="small text-secondary mb-0">{{ addr.address_line_1 }}, {{ addr.city }}, {{ addr.state }} - <strong>{{ addr.pincode }}</strong></p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Address Input Fields -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h5 class="font-serif fw-bold mb-3"><i class="bi bi-truck me-2 text-dark"></i> Shipping Details</h5>
+                    
+                    {{ form.address_id }}
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Recipient Full Name *</label>
+                            {{ form.recipient_name }}
+                            {% if form.recipient_name.errors %}<div class="text-danger small">{{ form.recipient_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">10-Digit Mobile Phone *</label>
+                            {{ form.recipient_phone }}
+                            {% if form.recipient_phone.errors %}<div class="text-danger small">{{ form.recipient_phone.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Complete Street Address (House / Flat / Street / Area) *</label>
+                            {{ form.delivery_address }}
+                            {% if form.delivery_address.errors %}<div class="text-danger small">{{ form.delivery_address.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">City *</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}<div class="text-danger small">{{ form.city.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">State *</label>
+                            {{ form.state }}
+                            {% if form.state.errors %}<div class="text-danger small">{{ form.state.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">PIN Code *</label>
+                            {{ form.pincode }}
+                            {% if form.pincode.errors %}<div class="text-danger small">{{ form.pincode.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selection -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h5 class="font-serif fw-bold mb-3"><i class="bi bi-credit-card-2-front text-accent me-2"></i> Select Payment Method</h5>
+                    
+                    <div class="d-flex flex-column gap-3">
+                        <!-- Cash on Delivery -->
+                        <div class="p-3 rounded-3 border bg-light d-flex align-items-center gap-3">
+                            <input class="form-check-input mt-0 fs-5" type="radio" name="payment_method" value="COD" id="pay_cod" checked>
+                            <label class="form-check-label w-100 cursor-pointer" for="pay_cod">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong class="text-dark d-block">Cash on Delivery (COD)</strong>
+                                        <small class="text-muted">Pay with cash or UPI QR code at your doorstep upon parcel delivery</small>
+                                    </div>
+                                    <i class="bi bi-cash-stack fs-3 text-success"></i>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Razorpay Online -->
+                        <div class="p-3 rounded-3 border bg-light d-flex align-items-center gap-3">
+                            <input class="form-check-input mt-0 fs-5" type="radio" name="payment_method" value="RAZORPAY" id="pay_razorpay">
+                            <label class="form-check-label w-100 cursor-pointer" for="pay_razorpay">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong class="text-dark d-block">Razorpay Online Gateway (Sandbox / Test Mode)</strong>
+                                        <small class="text-muted">Cards, Google Pay, PhonePe, Paytm UPI, and NetBanking</small>
+                                    </div>
+                                    <span class="badge bg-primary px-3 py-2">Razorpay</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: ORDER SUMMARY & COMMIT -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 85px;">
+                    <h5 class="font-serif fw-bold mb-3">Order Items ({{ cart_items|length }})</h5>
+
+                    <!-- Item list preview -->
+                    <div class="d-flex flex-column gap-3 mb-4" style="max-height: 280px; overflow-y: auto;">
+                        {% for item in cart_items %}
+                        <div class="d-flex align-items-center gap-3 pb-2 border-bottom">
+                            <img src="{{ item.product.primary_image_url }}" alt="{{ item.product.name }}" class="rounded border" style="width: 50px; height: 60px; object-fit: cover;">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 small fw-bold text-dark">{{ item.product.name }}</h6>
+                                <small class="text-muted">Qty: {{ item.quantity }} &bull; Size: {{ item.size }}</small>
+                            </div>
+                            <div class="text-end">
+                                <strong class="text-dark small">₹{{ item.subtotal|intcomma }}</strong>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Price Calculations -->
+                    <div class="d-flex justify-content-between mb-2 small text-secondary">
+                        <span>Items Subtotal</span>
+                        <strong class="text-dark">₹{{ subtotal|intcomma }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 small text-secondary">
+                        <span>Delivery & Handling</span>
+                        {% if shipping == 0 %}
+                            <strong class="text-success">FREE</strong>
+                        {% else %}
+                            <strong class="text-dark">₹{{ shipping }}</strong>
+                        {% endif %}
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <span class="fw-bold fs-5 text-dark">Total Payable</span>
+                        <span class="fw-bold fs-3 text-dark">₹{{ total_amount|intcomma }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark btn-lg w-100 rounded-pill fw-semibold py-3 mb-3">
+                        Confirm & Place Order <i class="bi bi-shield-check ms-1"></i>
+                    </button>
+
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-lock-fill text-success me-1"></i> 256-bit SSL Encrypted Transaction
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectAddress(name, phone, address, city, state, pincode, addrId, el) {
+        document.getElementById('id_recipient_name').value = name;
+        document.getElementById('id_recipient_phone').value = phone;
+        document.getElementById('id_delivery_address').value = address;
+        document.getElementById('id_city').value = city;
+        document.getElementById('id_state').value = state;
+        document.getElementById('id_pincode').value = pincode;
+        document.getElementById('id_address_id').value = addrId;
+
+        document.querySelectorAll('.address-card').forEach(card => {
+            card.classList.remove('border-dark', 'bg-light');
+        });
+        if (el) {
+            el.classList.add('border-dark', 'bg-light');
+        }
+        showToast('Selected delivery address: ' + city);
+    }
+</script>
+{% endblock %}

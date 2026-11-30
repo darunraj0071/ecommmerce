@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DMSD Fashion | Premium Multi-Vendor Fashion Marketplace{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-banner">
+    <div class="container position-relative z-1 py-4">
+        <div class="row align-items-center">
+            <div class="col-lg-7 text-center text-lg-start mb-4 mb-lg-0">
+                <span class="hero-tagline d-block mb-2">AUTUMN / WINTER 2026 COUTURE</span>
+                <h1 class="hero-title mb-3">Elevate Your Everyday Style.</h1>
+                <p class="lead text-light opacity-75 mb-4 pe-lg-5">
+                    Explore handpicked fashion designs from India's most talented boutique creators, master weavers, and contemporary labels.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
+                    <a href="{% url 'products:list' %}" class="btn btn-accent btn-lg px-4 fw-semibold rounded-pill">
+                        Shop Collection <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a href="/?intro=1" class="btn btn-outline-warning btn-lg px-4 rounded-pill text-accent border-accent">
+                        <i class="bi bi-play-circle-fill me-1"></i> Watch Intro
+                    </a>
+                    <a href="{% url 'accounts:seller_register' %}" class="btn btn-outline-light btn-lg px-4 rounded-pill">
+                        Sell Your Designs
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="position-relative d-inline-block">
+                    <img src="{% static 'images/logo.jpeg' %}" alt="Brand Preview" class="img-fluid rounded-4 shadow-lg border border-secondary" style="max-height: 380px; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Value Propositions -->
+<section class="py-4 bg-white border-bottom">
+    <div class="container">
+        <div class="row text-center g-3">
+            <div class="col-md-3 col-6">
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-truck fs-4 text-accent"></i>
+                    <div class="text-start">
+                        <h6 class="mb-0 fw-bold small">Express Delivery</h6>
+                        <small class="text-muted">Shipped within 48 hours</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-shield-check fs-4 text-accent"></i>
+                    <div class="text-start">
+                        <h6 class="mb-0 fw-bold small">Verified Sellers</h6>
+                        <small class="text-muted">100% Quality checked</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-arrow-repeat fs-4 text-accent"></i>
+                    <div class="text-start">
+                        <h6 class="mb-0 fw-bold small">Easy Returns</h6>
+                        <small class="text-muted">Hassle-free 7 days policy</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-credit-card-2-front fs-4 text-accent"></i>
+                    <div class="text-start">
+                        <h6 class="mb-0 fw-bold small">Secure Payment</h6>
+                        <small class="text-muted">Razorpay & COD supported</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Categories -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="text-muted text-uppercase tracking-wider small fw-semibold">Curated Catalog</span>
+            <h2 class="font-serif fw-bold">Explore By Category</h2>
+        </div>
+
+        <div class="row g-4">
+            <!-- Women -->
+            <div class="col-lg-3 col-md-6">
+                <a href="{% url 'products:list' %}?category=women" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative group-hover-zoom">
+                        <div style="height: 320px; background: #e5e7eb; overflow: hidden;">
+                            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" alt="Women" class="w-100 h-100 object-fit-cover">
+                        </div>
+                        <div class="card-img-overlay d-flex flex-column justify-content-end p-3" style="background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);">
+                            <h5 class="text-white fw-bold mb-0">Women's Fashion</h5>
+                            <span class="text-white-50 small">Sarees, Kurtis, Dresses & Tops &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Men -->
+            <div class="col-lg-3 col-md-6">
+                <a href="{% url 'products:list' %}?category=men" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative group-hover-zoom">
+                        <div style="height: 320px; background: #e5e7eb; overflow: hidden;">
+                            <img src="https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?auto=format&fit=crop&w=600&q=80" alt="Men" class="w-100 h-100 object-fit-cover">
+                        </div>
+                        <div class="card-img-overlay d-flex flex-column justify-content-end p-3" style="background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);">
+                            <h5 class="text-white fw-bold mb-0">Men's Fashion</h5>
+                            <span class="text-white-50 small">Shirts, Trousers & Jackets &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Kids -->
+            <div class="col-lg-3 col-md-6">
+                <a href="{% url 'products:list' %}?category=kids" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative group-hover-zoom">
+                        <div style="height: 320px; background: #e5e7eb; overflow: hidden;">
+                            <img src="https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=600&q=80" alt="Kids" class="w-100 h-100 object-fit-cover">
+                        </div>
+                        <div class="card-img-overlay d-flex flex-column justify-content-end p-3" style="background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);">
+                            <h5 class="text-white fw-bold mb-0">Kids' Wear</h5>
+                            <span class="text-white-50 small">Boys, Girls & Baby Apparel &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Accessories -->
+            <div class="col-lg-3 col-md-6">
+                <a href="{% url 'products:list' %}?category=accessories" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative group-hover-zoom">
+                        <div style="height: 320px; background: #e5e7eb; overflow: hidden;">
+                            <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80" alt="Accessories" class="w-100 h-100 object-fit-cover">
+                        </div>
+                        <div class="card-img-overlay d-flex flex-column justify-content-end p-3" style="background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);">
+                            <h5 class="text-white fw-bold mb-0">Accessories & Shoes</h5>
+                            <span class="text-white-50 small">Handbags, Footwear & Accents &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Multi-Vendor Marketplace Promotion -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="text-accent text-uppercase tracking-wider fw-bold small">Multi-Vendor Fashion Network</span>
+                <h2 class="font-serif display-6 fw-bold my-3">Are You A Fashion Designer Or Clothing Seller?</h2>
+                <p class="text-muted mb-4">
+                    Expand your business reach across the country with DMSD Fashion's dedicated seller suite. Upload product variants, control real-time inventory, manage incoming orders, and track your business earnings effortlessly.
+                </p>
+                <div class="d-flex flex-column gap-2 mb-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Zero upfront listing fees for approved sellers</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Automated inventory deduction & low-stock alerts</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Direct fulfillment dashboard with Razorpay payouts</span>
+                    </div>
+                </div>
+                <a href="{% url 'accounts:seller_register' %}" class="btn btn-dark btn-lg px-4 rounded-pill">
+                    Register as Seller Now <i class="bi bi-arrow-up-right ms-1"></i>
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <div class="p-4 bg-light rounded-4 border">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold">Platform Activity Snapshot</span>
+                        <span class="badge bg-success">Live Hub</span>
+                    </div>
+                    <div class="row g-3 text-center">
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm border">
+                                <h3 class="fw-bold text-dark mb-0">50+</h3>
+                                <small class="text-muted">Fashion Boutiques</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm border">
+                                <h3 class="fw-bold text-dark mb-0">100%</h3>
+                                <small class="text-muted">Verified Fabric</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm border">
+                                <h3 class="fw-bold text-dark mb-0">Fast</h3>
+                                <small class="text-muted">Order Dispatch</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm border">
+                                <h3 class="fw-bold text-dark mb-0">24/7</h3>
+                                <small class="text-muted">Seller & Buyer Help</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

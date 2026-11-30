@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Payment Verified Successfully | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white text-center">
+                <div class="mb-4">
+                    <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center shadow" style="width: 80px; height: 80px;">
+                        <i class="bi bi-shield-check fs-1"></i>
+                    </div>
+                </div>
+
+                <span class="text-uppercase tracking-wider fw-bold text-success small mb-1">Razorpay Verified</span>
+                <h2 class="font-serif fw-bold mb-2">Payment Completed Successfully!</h2>
+                <p class="text-muted small mb-4">
+                    Your transaction has been authenticated by Razorpay and confirmed on our servers. Your garments have been reserved in boutique inventory.
+                </p>
+
+                <!-- Receipt Breakdown -->
+                <div class="p-4 bg-light rounded-4 border mb-4 text-start">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Order Reference ID</span>
+                            <strong class="fs-5 text-dark">#{{ order.order_id }}</strong>
+                        </div>
+                        <div class="col-sm-6 text-sm-end">
+                            <span class="text-muted small d-block">Amount Captured</span>
+                            <strong class="fs-5 text-success">₹{{ order.total_amount|intcomma }}</strong>
+                        </div>
+                        {% if payment.razorpay_payment_id %}
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Razorpay Transaction ID</span>
+                            <code class="text-dark fw-bold">{{ payment.razorpay_payment_id }}</code>
+                        </div>
+                        {% endif %}
+                        <div class="col-sm-6 text-sm-end">
+                            <span class="text-muted small d-block">Payment Mode</span>
+                            <span class="badge bg-primary">Razorpay Online</span>
+                        </div>
+                        <div class="col-12 border-top pt-2 mt-2">
+                            <span class="text-muted small d-block">Shipping Destination</span>
+                            <span class="small fw-semibold text-secondary">{{ order.recipient_name }}, {{ order.delivery_address }}, {{ order.city }} - {{ order.pincode }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-World Customer Notification Previews -->
+                <div class="row g-3 mb-4 text-start">
+                    <!-- SMS Notification Card -->
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark text-white rounded-4 border border-secondary shadow-sm h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-secondary text-light small"><i class="bi bi-chat-text-fill text-warning me-1"></i> SMS Dispatched</span>
+                                <small class="text-white-50">To: +91 {{ order.recipient_phone|default:"6374870794" }}</small>
+                            </div>
+                            <div class="p-3 bg-black bg-opacity-50 rounded-3 border border-secondary small text-white-50 font-monospace">
+                                <strong class="text-accent d-block mb-1"><i class="bi bi-shield-check text-success me-1"></i>VK-DMSDFS</strong>
+                                "DMSD FASHION: Dear {{ order.recipient_name }}, payment of Rs.{{ order.total_amount }} received via Razorpay UPI. Order #{{ order.order_id }} is CONFIRMED. Track shipment: http://127.0.0.1:8000/orders/{{ order.order_id }}/"
+                            </div>
+                            <small class="text-success mt-2 d-block"><i class="bi bi-check-all"></i> Delivered to carrier gateway</small>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp Notification Card -->
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 border shadow-sm h-100" style="background-color: #0b1d13; border-color: #1b4332 !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-success small"><i class="bi bi-whatsapp me-1"></i> WhatsApp Business</span>
+                                <small class="text-white-50">Verified Account</small>
+                            </div>
+                            <div class="p-3 bg-black bg-opacity-40 rounded-3 border border-success border-opacity-25 small text-light">
+                                <strong class="text-success d-block mb-1">🟢 DMSD Fashion Official</strong>
+                                "Hello {{ order.recipient_name }}! 🎉 Payment received. Your order #{{ order.order_id }} is confirmed! Courier partner: <strong>Delhivery Express</strong> (AWB: DEL-DMSD-{{ order.order_id }}). Estimated delivery: 2 business days."
+                            </div>
+                            <small class="text-success mt-2 d-block"><i class="bi bi-check2-all"></i> Message read receipt active</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{% url 'orders:detail' order.order_id %}" class="btn btn-dark rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-geo-alt me-1"></i> Track Order Status
+                    </a>
+                    <a href="{% url 'products:list' %}" class="btn btn-outline-dark rounded-pill px-4 fw-semibold">
+                        Explore More Collections
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Payment Failed or Cancelled | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white text-center">
+                <div class="mb-4">
+                    <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center shadow" style="width: 80px; height: 80px;">
+                        <i class="bi bi-x-lg fs-1"></i>
+                    </div>
+                </div>
+
+                <span class="text-uppercase tracking-wider fw-bold text-danger small mb-1">Transaction Unsuccessful</span>
+                <h2 class="font-serif fw-bold mb-2">Payment Could Not Be Completed</h2>
+                <p class="text-muted small mb-4">
+                    Your card or account was not charged. The transaction was either cancelled or the payment gateway encountered an authentication error.
+                </p>
+
+                <!-- Order Details -->
+                <div class="p-3 bg-light rounded-4 border mb-4 text-start small">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <span class="text-muted d-block">Order Reference:</span>
+                            <strong class="text-dark">#{{ order.order_id }}</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            <span class="text-muted d-block">Amount:</span>
+                            <strong class="text-dark">₹{{ order.total_amount|intcomma }}</strong>
+                        </div>
+                        {% if payment.error_message %}
+                        <div class="col-12 border-top pt-2 mt-2 text-danger">
+                            <i class="bi bi-exclamation-triangle me-1"></i> {{ payment.error_message }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{% url 'payments:process_razorpay' order.order_id %}" class="btn btn-dark rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-arrow-repeat me-1"></i> Retry Payment
+                    </a>
+                    <a href="{% url 'cart:detail' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                        Return to Bag
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

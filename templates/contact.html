@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact & Support | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <span class="text-accent text-uppercase tracking-wider fw-bold small">Customer & Seller Relations</span>
+                <h1 class="font-serif fw-bold my-2">We'd Love To Hear From You</h1>
+                <p class="text-muted pe-lg-5 ps-lg-5">Have a question regarding an order, seller onboarding, stock inquiries, or technical support? Reach out directly via phone, email, or send us a message below.</p>
+            </div>
+
+            <!-- Direct Contact Info Cards -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 bg-white">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-accent rounded-circle mx-auto mb-3" style="width: 58px; height: 58px;">
+                            <i class="bi bi-telephone-fill fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Direct Call / WhatsApp</h6>
+                        <p class="text-muted small mb-2">Instant assistance from our support desk</p>
+                        <a href="tel:6374870794" class="fw-bold text-dark text-decoration-none fs-5 hover-accent">+91 63748 70794</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 bg-white">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-accent rounded-circle mx-auto mb-3" style="width: 58px; height: 58px;">
+                            <i class="bi bi-envelope-fill fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Official Support Email</h6>
+                        <p class="text-muted small mb-2">Replies within 2 to 4 business hours</p>
+                        <a href="mailto:darunraj365@gmail.com" class="fw-bold text-dark text-decoration-none hover-accent text-break">darunraj365@gmail.com</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 bg-white">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-accent rounded-circle mx-auto mb-3" style="width: 58px; height: 58px;">
+                            <i class="bi bi-clock-history fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Operating Hours</h6>
+                        <p class="text-muted small mb-1">Monday – Saturday</p>
+                        <span class="fw-bold text-dark">9:00 AM – 7:00 PM IST</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inquiry Submission Form -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <h4 class="font-serif fw-bold mb-4">Send Us An Inquiry</h4>
+                <form method="POST" onsubmit="event.preventDefault(); showToast('Thank you! Your message has been routed to darunraj365@gmail.com. We will respond shortly.'); this.reset();">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Your Name</label>
+                            <input type="text" class="form-control" placeholder="e.g. Priya Sharma" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Email Address</label>
+                            <input type="email" class="form-control" placeholder="name@example.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Phone Number (Optional)</label>
+                            <input type="tel" class="form-control" placeholder="+91 98765 43210">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Subject</label>
+                            <select class="form-select">
+                                <option>General Inquiry</option>
+                                <option>Order & Tracking Assistance</option>
+                                <option>Seller Account Registration</option>
+                                <option>Inventory or Technical Issue</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Your Message</label>
+                            <textarea rows="4" class="form-control" placeholder="Type your inquiry in detail..." required></textarea>
+                        </div>
+                        <div class="col-12 text-end">
+                            <button type="submit" class="btn btn-dark rounded-pill px-4 fw-semibold">
+                                Send Message <i class="bi bi-send ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

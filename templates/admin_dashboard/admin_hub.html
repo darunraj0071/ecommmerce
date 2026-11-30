@@ -1,0 +1,540 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Admin Management Hub | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+    <!-- Admin Executive Command Shell Banner -->
+    <div class="admin-command-shell mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div>
+                <span class="badge bg-warning bg-opacity-25 text-accent border border-warning border-opacity-50 px-3 py-1 rounded-pill small mb-2">
+                    <i class="bi bi-shield-lock-fill me-1"></i> PLATFORM CONTROL CENTER & GOVERNANCE
+                </span>
+                <h2 class="font-serif fw-bold text-white mb-1">Executive Platform Administration</h2>
+                <p class="text-white-50 small mb-0">High-level oversight of multi-vendor onboarding, garment moderation, and marketplace operations.</p>
+            </div>
+            <div class="d-flex gap-2 mt-3 mt-md-0">
+                <a href="/admin/" target="_blank" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Django Admin Site
+                </a>
+                <a href="{% url 'accounts:logout' %}" class="btn btn-danger btn-sm rounded-pill px-3">
+                    <i class="bi bi-power me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Executive KPI Cards Grid inside Command Shell -->
+        <div class="row g-3 mt-3">
+            <div class="col-xl-2 col-md-4 col-6">
+                <div class="admin-kpi-card">
+                    <span class="text-white-50 small text-uppercase fw-semibold d-block">Gross Revenue</span>
+                    <h3 class="fw-bold mb-0 text-white">₹{{ total_revenue|intcomma }}</h3>
+                    <small class="text-success"><i class="bi bi-arrow-up-right"></i> Platform GMV</small>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 col-6">
+                <div class="admin-kpi-card">
+                    <span class="text-white-50 small text-uppercase fw-semibold d-block">Total Orders</span>
+                    <h3 class="fw-bold mb-0 text-white">{{ total_orders }}</h3>
+                    <small class="text-info"><i class="bi bi-receipt"></i> Routed items</small>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 col-6">
+                <div class="admin-kpi-card">
+                    <span class="text-white-50 small text-uppercase fw-semibold d-block">Catalog Items</span>
+                    <h3 class="fw-bold mb-0 text-accent">{{ total_products }}</h3>
+                    <small class="text-white-50">Active styles</small>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 col-6">
+                <div class="admin-kpi-card">
+                    <span class="text-white-50 small text-uppercase fw-semibold d-block">Verified Sellers</span>
+                    <h3 class="fw-bold mb-0 text-white">{{ total_sellers }}</h3>
+                    <small class="text-success"><i class="bi bi-patch-check"></i> Approved</small>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 col-6">
+                <div class="admin-kpi-card">
+                    <span class="text-white-50 small text-uppercase fw-semibold d-block">Buyer Accounts</span>
+                    <h3 class="fw-bold mb-0 text-white">{{ total_buyers }}</h3>
+                    <small class="text-white-50">Registered</small>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 col-6">
+                <div class="admin-kpi-card border-danger border-opacity-75">
+                    <span class="text-white-50 small text-uppercase fw-semibold d-block">Pending Review</span>
+                    <h3 class="fw-bold mb-0 text-danger">{{ pending_sellers_count }}</h3>
+                    <small class="text-warning"><i class="bi bi-clock-history"></i> Needs action</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Tabs -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div class="card-header bg-white border-bottom p-0">
+            <ul class="nav nav-tabs border-0 px-3 pt-2" id="adminTab" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active fw-semibold small py-3 px-4" id="sellers-tab" data-bs-toggle="tab" data-bs-target="#tab-sellers" type="button">
+                        <i class="bi bi-shop me-2"></i> Seller Approvals & Directory
+                        {% if pending_sellers_count > 0 %}
+                            <span class="badge bg-danger ms-1">{{ pending_sellers_count }}</span>
+                        {% endif %}
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link fw-semibold small py-3 px-4" id="products-tab" data-bs-toggle="tab" data-bs-target="#tab-products" type="button">
+                        <i class="bi bi-box-seam me-2"></i> Product Listings & Approvals
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link fw-semibold small py-3 px-4" id="orders-tab" data-bs-toggle="tab" data-bs-target="#tab-orders" type="button">
+                        <i class="bi bi-receipt me-2"></i> Platform Orders
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link fw-semibold small py-3 px-4" id="buyers-tab" data-bs-toggle="tab" data-bs-target="#tab-buyers" type="button">
+                        <i class="bi bi-people me-2"></i> Buyer Accounts
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link fw-semibold small py-3 px-4" id="broadcasts-tab" data-bs-toggle="tab" data-bs-target="#tab-broadcasts" type="button">
+                        <i class="bi bi-megaphone-fill me-2"></i> Announcements & Broadcasts
+                        {% if active_broadcasts_count > 0 %}
+                            <span class="badge bg-warning text-dark ms-1">{{ active_broadcasts_count }}</span>
+                        {% endif %}
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4 tab-content" id="adminTabContent">
+            <!-- TAB 1: SELLERS -->
+            <div class="tab-pane fade show active" id="tab-sellers">
+                <!-- Pending Seller Approvals Queue -->
+                <div class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-circle me-1"></i> Pending Seller Approval Requests ({{ pending_sellers|length }})</h5>
+                    </div>
+
+                    {% if pending_sellers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light small text-uppercase">
+                                <tr>
+                                    <th>Boutique / Brand</th>
+                                    <th>Representative</th>
+                                    <th>Contact Info</th>
+                                    <th>GST / Tax ID</th>
+                                    <th>Business Address</th>
+                                    <th>Registration Date</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for seller in pending_sellers %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ seller.business_name }}</strong>
+                                        <div><span class="badge bg-warning text-dark small">Pending Approval</span></div>
+                                    </td>
+                                    <td>{{ seller.user.get_full_name|default:seller.user.username }}</td>
+                                    <td>
+                                        <div class="small">{{ seller.user.email }}</div>
+                                        <div class="small text-muted">{{ seller.business_phone|default:seller.user.phone_number }}</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">{{ seller.gst_or_tax_id|default:"Not Provided" }}</span></td>
+                                    <td class="small text-secondary" style="max-width: 200px;">{{ seller.business_address }}</td>
+                                    <td class="small">{{ seller.created_at|date:"d M Y, h:i A" }}</td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-2">
+                                            <form action="{% url 'dashboard:admin_seller_approval' seller.pk %}" method="POST" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">
+                                                    <i class="bi bi-check-lg"></i> Approve
+                                                </button>
+                                            </form>
+                                            <form action="{% url 'dashboard:admin_seller_approval' seller.pk %}" method="POST" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="reject">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="return confirm('Reject this seller application?');">
+                                                    <i class="bi bi-x-lg"></i> Reject
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="p-3 bg-light rounded-3 text-muted small">
+                        <i class="bi bi-check-circle text-success me-1"></i> No pending seller applications awaiting review.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Approved Sellers Directory -->
+                <div>
+                    <h5 class="fw-bold mb-3"><i class="bi bi-patch-check-fill text-success me-1"></i> Approved Vendors ({{ approved_sellers|length }})</h5>
+                    {% if approved_sellers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light small text-uppercase">
+                                <tr>
+                                    <th>Business Name</th>
+                                    <th>Seller Username</th>
+                                    <th>Email / Phone</th>
+                                    <th>Active Products</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for seller in approved_sellers %}
+                                <tr>
+                                    <td><strong>{{ seller.business_name }}</strong></td>
+                                    <td>{{ seller.user.username }}</td>
+                                    <td>
+                                        <div class="small">{{ seller.user.email }}</div>
+                                        <div class="small text-muted">{{ seller.business_phone }}</div>
+                                    </td>
+                                    <td><span class="badge bg-secondary">{{ seller.user.products.count }} items</span></td>
+                                    <td><span class="badge bg-success">Verified Active</span></td>
+                                    <td class="text-end">
+                                        <form action="{% url 'dashboard:admin_seller_approval' seller.pk %}" method="POST" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="reject">
+                                            <button type="submit" class="btn btn-outline-warning btn-sm rounded-pill" onclick="return confirm('Revoke approval for this vendor?');">
+                                                Revoke Listing Rights
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small">No verified sellers yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- TAB 2: PRODUCTS -->
+            <div class="tab-pane fade" id="tab-products">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Platform Clothing Products ({{ all_products|length }})</h5>
+                    <a href="{% url 'products:create' %}" class="btn btn-accent btn-sm rounded-pill px-3 fw-bold text-dark">
+                        <i class="bi bi-plus-lg me-1"></i> Add Product as Platform Admin
+                    </a>
+                </div>
+                {% if all_products %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border">
+                        <thead class="table-light small text-uppercase">
+                            <tr>
+                                <th>Product</th>
+                                <th>Seller</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Approval</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prod in all_products %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% if prod.primary_image %}
+                                            <img src="{{ prod.primary_image.url }}" alt="" class="rounded" style="width: 40px; height: 40px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="bg-light rounded border text-muted d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;"><i class="bi bi-image"></i></div>
+                                        {% endif %}
+                                        <div>
+                                            <span class="fw-semibold text-dark">{{ prod.name }}</span>
+                                            <div class="small text-muted">{{ prod.brand }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="small">{{ prod.seller.username }}</td>
+                                <td class="small">{{ prod.category.name }}</td>
+                                <td><strong>₹{{ prod.price }}</strong></td>
+                                <td>
+                                    {% if prod.stock == 0 %}
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                    {% elif prod.is_low_stock %}
+                                        <span class="badge bg-warning text-dark">Low: {{ prod.stock }}</span>
+                                    {% else %}
+                                        <span class="badge bg-success">{{ prod.stock }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if prod.is_approved %}
+                                        <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2 align-items-center">
+                                        <form action="{% url 'dashboard:admin_product_approval' prod.pk %}" method="POST" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="{% if prod.is_approved %}reject{% else %}approve{% endif %}">
+                                            <button type="submit" class="btn btn-sm {% if prod.is_approved %}btn-outline-warning text-dark{% else %}btn-success{% endif %} rounded-pill px-2">
+                                                {% if prod.is_approved %}<i class="bi bi-eye-slash"></i> Unpublish{% else %}<i class="bi bi-check-lg"></i> Approve{% endif %}
+                                            </button>
+                                        </form>
+                                        <form action="{% url 'products:delete' prod.pk %}" method="POST" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="return confirm('Permanently delete this product from the platform?');" title="Delete Product">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted small">No products uploaded yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- TAB 3: RECENT ORDERS -->
+            <div class="tab-pane fade" id="tab-orders">
+                <h5 class="fw-bold mb-3">Recent Platform Orders</h5>
+                {% if recent_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border">
+                        <thead class="table-light small text-uppercase">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Destination</th>
+                                <th>Payment Method</th>
+                                <th>Payment Status</th>
+                                <th>Total</th>
+                                <th>Fulfillment</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ord in recent_orders %}
+                            <tr>
+                                <td><strong>#{{ ord.order_id }}</strong></td>
+                                <td>{{ ord.buyer.get_full_name|default:ord.buyer.username }}</td>
+                                <td class="small">{{ ord.city }}, {{ ord.state }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ ord.get_payment_method_display }}</span></td>
+                                <td>
+                                    {% if ord.payment_status == 'COMPLETED' %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% elif ord.payment_status == 'PENDING' %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ ord.payment_status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>₹{{ ord.total_amount }}</strong></td>
+                                <td><span class="badge bg-primary">{{ ord.get_order_status_display }}</span></td>
+                                <td class="small">{{ ord.created_at|date:"d M Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted small">No orders recorded yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- TAB 4: BUYER ACCOUNTS -->
+            <div class="tab-pane fade" id="tab-buyers">
+                <h5 class="fw-bold mb-3">Registered Shoppers</h5>
+                {% if recent_buyers %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border">
+                        <thead class="table-light small text-uppercase">
+                            <tr>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Account Status</th>
+                                <th>Joined</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_buyers %}
+                            <tr>
+                                <td><strong>{{ b.get_full_name|default:"-" }}</strong></td>
+                                <td>{{ b.username }}</td>
+                                <td>{{ b.email }}</td>
+                                <td>{{ b.phone_number|default:"-" }}</td>
+                                <td>
+                                    {% if b.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Deactivated</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small">{{ b.date_joined|date:"d M Y" }}</td>
+                                <td class="text-end">
+                                    <form action="{% url 'dashboard:admin_toggle_user_status' b.pk %}" method="POST" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill">
+                                            {% if b.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted small">No registered buyers.</p>
+                {% endif %}
+            </div>
+
+            <!-- TAB 5: BROADCASTS & ANNOUNCEMENTS -->
+            <div class="tab-pane fade" id="tab-broadcasts">
+                <div class="row g-4">
+                    <!-- Form to Publish New Broadcast -->
+                    <div class="col-lg-5">
+                        <div class="p-4 bg-light rounded-4 border">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-megaphone-fill text-accent me-2"></i> Post New Announcement</h5>
+                            <p class="text-muted small mb-4">Broadcast important news, flash sale discounts, or policy updates directly to users when they log in to DMSD Fashion.</p>
+
+                            <form action="{% url 'dashboard:admin_create_broadcast' %}" method="POST">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-uppercase">Announcement Title</label>
+                                    <input type="text" name="title" class="form-control" placeholder="e.g. Festive Mega Sale 30% Off" required>
+                                </div>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-uppercase">Alert Type</label>
+                                        <select name="broadcast_type" class="form-select">
+                                            <option value="info">Information (Blue)</option>
+                                            <option value="success" selected>Offer / Promo (Gold / Green)</option>
+                                            <option value="warning">Operational Notice (Yellow)</option>
+                                            <option value="danger">Urgent Alert (Red)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-uppercase">Target Audience</label>
+                                        <select name="target_audience" class="form-select">
+                                            <option value="all" selected>All Users (Buyers & Sellers)</option>
+                                            <option value="buyer">Buyers Only</option>
+                                            <option value="seller">Sellers Only</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-uppercase">Message Content</label>
+                                    <textarea name="message" class="form-control" rows="4" placeholder="Type announcement details displayed on user dashboards..." required></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-accent w-100 fw-bold text-dark rounded-pill py-2">
+                                    <i class="bi bi-broadcast me-1"></i> Publish Platform Announcement
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- List of Existing Broadcasts -->
+                    <div class="col-lg-7">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Platform Announcements ({{ broadcasts|length }})</h5>
+                        </div>
+
+                        {% if broadcasts %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle border">
+                                <thead class="table-light small text-uppercase">
+                                    <tr>
+                                        <th>Alert</th>
+                                        <th>Target</th>
+                                        <th>Status</th>
+                                        <th>Posted</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for b in broadcasts %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-start gap-2">
+                                                <span class="badge bg-{% if b.broadcast_type == 'danger' %}danger{% elif b.broadcast_type == 'warning' %}warning text-dark{% elif b.broadcast_type == 'success' %}success{% else %}primary{% endif %} mt-1">
+                                                    {{ b.get_broadcast_type_display|slice:":4"|upper }}
+                                                </span>
+                                                <div>
+                                                    <strong class="text-dark d-block">{{ b.title }}</strong>
+                                                    <small class="text-muted text-break" style="max-width: 250px; display: inline-block;">{{ b.message|truncatewords:15 }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border small">{{ b.get_target_audience_display }}</span>
+                                        </td>
+                                        <td>
+                                            {% if b.is_active %}
+                                                <span class="badge bg-success">Active</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Archived</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="small text-muted">{{ b.created_at|date:"d M, H:i" }}</td>
+                                        <td class="text-end">
+                                            <div class="d-flex gap-1 justify-content-end">
+                                                <form action="{% url 'dashboard:admin_toggle_broadcast' b.pk %}" method="POST" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-2" title="Toggle active status">
+                                                        {% if b.is_active %}Deactivate{% else %}Activate{% endif %}
+                                                    </button>
+                                                </form>
+                                                <form action="{% url 'dashboard:admin_delete_broadcast' b.pk %}" method="POST" class="d-inline" onsubmit="return confirm('Delete this announcement?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5 text-muted border rounded-4 bg-light">
+                            <i class="bi bi-megaphone fs-1 d-block mb-2 text-secondary"></i>
+                            <p class="mb-1 fw-semibold">No platform broadcasts yet.</p>
+                            <small>Use the form on the left to publish messages to buyers and sellers.</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | DMSD Fashion Multi-Vendor Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row align-items-center mb-5">
+        <div class="col-lg-6">
+            <span class="text-accent text-uppercase tracking-wider fw-bold small">Our Heritage & Mission</span>
+            <h1 class="font-serif display-5 fw-bold my-3">Reimagining Fashion Marketplace & Inventory Management</h1>
+            <p class="lead text-muted">
+                DMSD Fashion was built to bridge the gap between discerning fashion lovers and independent clothing creators, master artisans, and boutique owners.
+            </p>
+            <p class="text-muted">
+                Our platform provides a seamless digital storefront for regional sellers to list premium ethnic and contemporary western apparel, complete with real-time inventory management, automated stock replenishment warnings, and secure multi-vendor order routing.
+            </p>
+        </div>
+        <div class="col-lg-6 text-center">
+            <img src="{% static 'images/logo.jpeg' %}" alt="About DMSD Fashion" class="img-fluid rounded-4 shadow-lg border p-2 bg-white" style="max-height: 380px;">
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 border h-100 shadow-sm">
+                <div class="text-accent fs-2 mb-2"><i class="bi bi-gem"></i></div>
+                <h5 class="fw-bold font-serif">Curated Quality</h5>
+                <p class="text-muted small">Every vendor is manually reviewed and approved by platform administrators before they can list products to ensure high fabric quality and authentic craftsmanship.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 border h-100 shadow-sm">
+                <div class="text-accent fs-2 mb-2"><i class="bi bi-box-seam"></i></div>
+                <h5 class="fw-bold font-serif">Accurate Inventory</h5>
+                <p class="text-muted small">Zero overselling. Our synchronized transactional database guarantees stock is deducted the moment payment or COD confirmation occurs.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 border h-100 shadow-sm">
+                <div class="text-accent fs-2 mb-2"><i class="bi bi-shield-lock"></i></div>
+                <h5 class="fw-bold font-serif">Secure Transactions</h5>
+                <p class="text-muted small">Equipped with Razorpay test and production payment gateway integrations, CSRF server validation, and encrypted role-based permissions.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact & Relations Banner -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mt-5 bg-white text-center">
+        <h4 class="font-serif fw-bold mb-2">Connect With DMSD Fashion Support Desk</h4>
+        <p class="text-muted small mb-3">For designer inquiries, vendor collaborations, or assistance with customer orders:</p>
+        <div class="d-flex flex-wrap justify-content-center gap-4 align-items-center">
+            <div>
+                <i class="bi bi-telephone-fill text-accent me-2"></i>
+                <a href="tel:6374870794" class="fw-bold text-dark text-decoration-none hover-accent">+91 63748 70794</a>
+            </div>
+            <div>
+                <i class="bi bi-envelope-fill text-accent me-2"></i>
+                <a href="mailto:darunraj365@gmail.com" class="fw-bold text-dark text-decoration-none hover-accent">darunraj365@gmail.com</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register as Fashion Seller | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <div class="text-center mb-4">
+                    <span class="badge bg-dark text-accent px-3 py-2 rounded-pill small mb-2"><i class="bi bi-shop me-1"></i> SELLER PARTNER PORTAL</span>
+                    <h3 class="font-serif fw-bold">Register Your Fashion Brand or Boutique</h3>
+                    <p class="text-muted small">Reach millions of stylish buyers. All seller applications are verified by platform admin to ensure premium marketplace standards.</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 small">
+                    {% for error in form.non_field_errors %}
+                        <div><i class="bi bi-exclamation-triangle-fill me-1"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <h6 class="fw-bold text-uppercase tracking-wider small text-muted border-bottom pb-2 mb-3">1. Business & Brand Details</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Boutique / Brand / Business Name *</label>
+                            {{ form.business_name }}
+                            {% if form.business_name.errors %}<div class="text-danger small">{{ form.business_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">GSTIN / Tax ID (Optional)</label>
+                            {{ form.gst_or_tax_id }}
+                            {% if form.gst_or_tax_id.errors %}<div class="text-danger small">{{ form.gst_or_tax_id.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Registered Workshop / Store Address *</label>
+                            {{ form.business_address }}
+                            {% if form.business_address.errors %}<div class="text-danger small">{{ form.business_address.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-uppercase tracking-wider small text-muted border-bottom pb-2 mb-3 mt-4">2. Contact Representative</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Contact Person Full Name *</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Business Email *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Contact Mobile Phone *</label>
+                            {{ form.phone_number }}
+                            {% if form.phone_number.errors %}<div class="text-danger small">{{ form.phone_number.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Seller Portal Username *</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-uppercase tracking-wider small text-muted border-bottom pb-2 mb-3 mt-4">3. Security</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Portal Password *</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}<div class="text-danger small">{{ form.password.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Confirm Password *</label>
+                            {{ form.confirm_password }}
+                            {% if form.confirm_password.errors %}<div class="text-danger small">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border mb-4 small text-muted">
+                        <i class="bi bi-info-circle text-primary me-1"></i> Note: Once submitted, your seller profile will be marked as <strong>Pending Verification</strong>. Our administrative team will review your business information before activating your product publishing rights.
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-dark py-2 rounded-pill fw-semibold">
+                            Submit Seller Application <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <p class="small text-muted mb-0">Already registered as a seller? <a href="{% url 'accounts:login' %}" class="fw-semibold text-dark">Log into Seller Portal</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In | DMSD Fashion Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <div class="text-center mb-4">
+                    <img src="{% static 'images/logo.jpeg' %}" alt="DMSD Fashion Logo" class="brand-logo mb-2" style="height: 48px;">
+                    <h3 class="font-serif fw-bold">Sign In to DMSD Fashion</h3>
+                    <p class="text-muted small">Access your buyer, seller, or administrative dashboard</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 small">
+                    {% for error in form.non_field_errors %}
+                        <div><i class="bi bi-exclamation-triangle-fill me-1"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Username or Email</label>
+                        {{ form.username_or_email }}
+                        {% if form.username_or_email.errors %}
+                            <div class="text-danger small mt-1">{{ form.username_or_email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Password</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 py-2 rounded-pill fw-semibold">
+                        Sign In <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <p class="small text-muted mb-2">New to DMSD Fashion?</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'accounts:register' %}" class="small fw-semibold text-dark text-decoration-none">
+                            <i class="bi bi-person-plus me-1"></i> Create Buyer Account
+                        </a>
+                        <span class="text-muted">|</span>
+                        <a href="{% url 'accounts:seller_register' %}" class="small fw-semibold text-accent text-decoration-none">
+                            <i class="bi bi-shop me-1"></i> Register as Seller
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

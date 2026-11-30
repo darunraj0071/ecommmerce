@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                <div class="text-center p-3 border-bottom mb-3">
+                    {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="rounded-circle mb-2 object-fit-cover shadow-sm" style="width: 80px; height: 80px;">
+                    {% else %}
+                        <div class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center mb-2 fs-3 fw-bold" style="width: 80px; height: 80px;">
+                            {{ user.first_name|default:user.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    <h6 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h6>
+                    <span class="badge bg-secondary small">{{ user.get_role_display }}</span>
+                </div>
+                
+                <div class="d-flex flex-column gap-1">
+                    <a href="{% url 'accounts:profile' %}" class="sidebar-nav-link active">
+                        <i class="bi bi-person"></i> Personal Details
+                    </a>
+                    <a href="{% url 'accounts:addresses' %}" class="sidebar-nav-link">
+                        <i class="bi bi-geo-alt"></i> Delivery Addresses
+                    </a>
+                    <a href="{% url 'accounts:wishlist' %}" class="sidebar-nav-link">
+                        <i class="bi bi-heart"></i> My Wishlist
+                    </a>
+                    <a href="{% url 'orders:history' %}" class="sidebar-nav-link">
+                        <i class="bi bi-box-seam"></i> Order History
+                    </a>
+                    <hr class="my-2">
+                    <a href="{% url 'accounts:logout' %}" class="sidebar-nav-link text-danger">
+                        <i class="bi bi-box-arrow-right"></i> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Form Main Content -->
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <h4 class="font-serif fw-bold mb-4">Edit Personal Profile</h4>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email Address</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone Number</label>
+                            {{ form.phone_number }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Profile Photo</label>
+                            {{ form.profile_picture }}
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-dark rounded-pill px-4 fw-semibold">
+                            Save Changes <i class="bi bi-check2 ms-1"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

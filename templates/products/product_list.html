@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shop Fashion Apparel & Collections | DMSD Fashion{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Fashion Catalog</li>
+            {% if selected_category %}
+                <li class="breadcrumb-item active fw-bold text-dark">{{ selected_category.name }}</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <!-- Top Banner & Filters Bar -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom gap-3">
+        <div>
+            <h2 class="font-serif fw-bold mb-1">
+                {% if selected_category %}{{ selected_category.name }}{% elif search_query %}Search: "{{ search_query }}"{% else %}All Fashion Collections{% endif %}
+            </h2>
+            <p class="text-muted small mb-0">Showing {{ total_count }} handcrafted designs from verified vendors</p>
+        </div>
+
+        <!-- Sorting dropdown -->
+        <div class="d-flex align-items-center gap-2">
+            <label class="small text-muted text-nowrap fw-semibold">Sort By:</label>
+            <select class="form-select form-select-sm" style="width: 190px;" onchange="location = this.value;">
+                <option value="?sort=newest{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                <option value="?sort=price_asc{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="?sort=price_desc{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                <option value="?sort=featured{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}" {% if sort_by == 'featured' %}selected{% endif %}>Featured Collections</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Recent Searches Pill Row -->
+    {% if recent_searches %}
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-4 p-2 px-3 bg-white rounded-4 border shadow-sm">
+        <span class="small text-muted fw-semibold me-1"><i class="bi bi-clock-history text-accent me-1"></i> Recent Searches:</span>
+        {% for term in recent_searches %}
+            <a href="{% url 'products:list' %}?q={{ term|urlencode }}" class="badge rounded-pill bg-light text-dark border text-decoration-none px-3 py-2 hover-accent transition-all">
+                <i class="bi bi-search me-1 text-muted small"></i>{{ term }}
+            </a>
+        {% endfor %}
+        <a href="{% url 'products:clear_recent_searches' %}" class="small text-danger ms-auto text-decoration-none fw-semibold" title="Clear all recent searches">
+            <i class="bi bi-x-circle me-1"></i> Clear History
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 85px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold text-uppercase tracking-wider small mb-0">Filter Products</h6>
+                    <a href="{% url 'products:list' %}" class="small text-danger text-decoration-none">Reset All</a>
+                </div>
+
+                <form method="GET" action="{% url 'products:list' %}">
+                    {% if search_query %}
+                        <input type="hidden" name="q" value="{{ search_query }}">
+                    {% endif %}
+
+                    <!-- Categories Filter -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Categories</label>
+                        <div class="d-flex flex-column gap-2 small">
+                            {% for cat in all_categories %}
+                            <div>
+                                <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}" class="text-decoration-none {% if selected_category.slug == cat.slug %}fw-bold text-accent{% else %}text-secondary{% endif %}">
+                                    {{ cat.name }}
+                                </a>
+                                {% if cat.subcategories.all %}
+                                <div class="ms-3 d-flex flex-column gap-1 mt-1">
+                                    {% for sub in cat.subcategories.all %}
+                                    <a href="?category={{ sub.slug }}{% if search_query %}&q={{ search_query }}{% endif %}" class="text-decoration-none small {% if selected_category.slug == sub.slug %}fw-bold text-accent{% else %}text-muted{% endif %}">
+                                        &bull; {{ sub.name }}
+                                    </a>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Price Filter -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Price Range (₹)</label>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="min_price" value="{{ min_price }}" placeholder="Min" class="form-control form-control-sm">
+                            <input type="number" name="max_price" value="{{ max_price }}" placeholder="Max" class="form-control form-control-sm">
+                        </div>
+                    </div>
+
+                    <!-- Brand Filter -->
+                    {% if available_brands %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Brands / Labels</label>
+                        <div class="d-flex flex-column gap-1 small" style="max-height: 150px; overflow-y: auto;">
+                            {% for b in available_brands %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="brand" value="{{ b }}" id="brand-{{ forloop.counter }}">
+                                <label class="form-check-label text-secondary" for="brand-{{ forloop.counter }}">{{ b }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-dark btn-sm rounded-pill w-100 fw-semibold">
+                        Apply Filters
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Cards Grid -->
+        <div class="col-lg-9">
+            {% if products %}
+            <div class="row row-cols-2 row-cols-md-3 g-4">
+                {% for prod in products %}
+                <div class="col">
+                    <div class="product-card">
+                        <div class="product-image-box">
+                            {% if prod.is_trending %}
+                                <span class="badge bg-warning text-dark position-absolute start-0 top-0 m-2 px-2 py-1 small fw-bold shadow-sm" style="z-index: 3;"><i class="bi bi-fire text-danger me-1"></i>Trending</span>
+                            {% elif prod.is_featured %}
+                                <span class="badge bg-dark text-accent position-absolute start-0 top-0 m-2 px-2 py-1 small fw-bold shadow-sm" style="z-index: 3;">Bestseller</span>
+                            {% endif %}
+
+                            {% if prod.discount_percentage > 0 %}
+                                <span class="badge-discount">{{ prod.discount_percentage }}% OFF</span>
+                            {% endif %}
+                            
+                            {% if prod.stock == 0 %}
+                                <span class="badge-stock bg-danger">Out of Stock</span>
+                            {% elif prod.is_low_stock %}
+                                <span class="badge-stock bg-warning text-dark">Only {{ prod.stock }} Left!</span>
+                            {% endif %}
+
+                            <img src="{{ prod.primary_image_url }}" alt="{{ prod.name }}" loading="lazy">
+
+                            <!-- Wishlist Toggle -->
+                            {% if user.is_authenticated %}
+                            <form action="{% url 'accounts:toggle_wishlist' prod.pk %}" method="POST" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="wishlist-heart-btn" title="Save to Wishlist">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <a href="{% url 'accounts:login' %}" class="wishlist-heart-btn" title="Log in to save">
+                                <i class="bi bi-heart"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+
+                        <div class="product-info">
+                            <span class="product-brand">{{ prod.brand }}</span>
+                            <a href="{% url 'products:detail' prod.pk %}" class="product-title" title="{{ prod.name }}">{{ prod.name }}</a>
+                            
+                            <div class="d-flex align-items-baseline mb-2">
+                                <span class="price-current">₹{{ prod.price }}</span>
+                                {% if prod.original_price and prod.original_price > prod.price %}
+                                    <span class="price-original">₹{{ prod.original_price }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="small text-muted mb-2 d-flex align-items-center justify-content-between">
+                                <span><i class="bi bi-star-fill text-warning"></i> {{ prod.average_rating }}</span>
+                                <span class="text-secondary small">{{ prod.fabric|default:"Handcrafted" }}</span>
+                            </div>
+
+                            <a href="{% url 'products:detail' prod.pk %}" class="btn btn-outline-dark btn-sm rounded-pill w-100 fw-semibold mt-auto">
+                                View Details &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+            <nav class="mt-5 d-flex justify-content-center">
+                <ul class="pagination pagination-sm">
+                    {% if products.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}">&laquo;</a></li>
+                    {% endif %}
+                    
+                    {% for p in products.paginator.page_range %}
+                        {% if products.number == p %}
+                            <li class="page-item active"><span class="page-link bg-dark border-dark">{{ p }}</span></li>
+                        {% elif p > products.number|add:'-3' and p < products.number|add:'3' %}
+                            <li class="page-item"><a class="page-link" href="?page={{ p }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}">{{ p }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if products.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}">&raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+                <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+                <h4 class="fw-bold">No Products Found</h4>
+                <p class="text-muted small">We couldn't find any clothing items matching your active search or filters.</p>
+                <div>
+                    <a href="{% url 'products:list' %}" class="btn btn-dark rounded-pill px-4 btn-sm">Clear All Filters</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
